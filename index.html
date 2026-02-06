@@ -1,0 +1,1296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>$VALONTINE | Pure On-Chain Love</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        :root {
+            --blush: #E0BCC0;
+            --rose: #B9A2AF;
+            --val-red: #BC3634;
+            --cream: #ECDFDE;
+            --warm-gray: #736A66;
+            --soft-black: #111011;
+        }
+
+        * { scroll-behavior: smooth; }
+
+        body {
+            /* Luxury Silk Texture Background */
+            background: linear-gradient(to bottom, rgba(236, 223, 222, 0.85), rgba(236, 223, 222, 0.95)), url('https://images.unsplash.com/photo-1507646227500-4d389b0012be?q=80&w=2000&auto=format&fit=crop') no-repeat center center fixed;
+            background-size: cover;
+            color: var(--soft-black);
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, .serif { font-family: 'Playfair Display', serif; }
+
+        .bg-val-red { background-color: var(--val-red); }
+        .text-val-red { color: var(--val-red); }
+        .border-val-red { border-color: var(--val-red); }
+        .bg-cream { background-color: var(--cream); }
+        
+        /* Enhanced Header Glassmorphism */
+        .glass-nav {
+            background: rgba(236, 223, 222, 0.85);
+            backdrop-filter: blur(15px) saturate(180%);
+            border-bottom: 1px solid rgba(185, 162, 175, 0.2);
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.03);
+        }
+
+        .glass {
+            background: rgba(236, 223, 222, 0.7);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(185, 162, 175, 0.3);
+        }
+
+        .btn-luxury {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+
+        .btn-luxury:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(188, 54, 52, 0.2);
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 1s ease-out;
+        }
+
+        .reveal.active {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        #canvas-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* Preloader */
+        #preloader {
+            position: fixed;
+            inset: 0;
+            background: #111011;
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            transition: opacity 1.5s ease, transform 1.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        #preloader.is-loaded {
+            opacity: 0;
+            transform: translateY(-40px);
+            pointer-events: none;
+        }
+
+        .preloader-grain {
+            position: absolute;
+            inset: 0;
+            opacity: 0.03;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.8' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+            pointer-events: none;
+        }
+        .preloader-vignette {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle, transparent 40%, #111011 100%);
+            opacity: 0.6;
+            pointer-events: none;
+        }
+        .preloader-content {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .heart-path {
+            fill: none;
+            stroke: #BC3634;
+            stroke-width: 0.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            stroke-dasharray: 300;
+            stroke-dashoffset: 300;
+            animation: drawHeart 2.8s cubic-bezier(0.25, 0.1, 0.25, 1) forwards;
+            filter: drop-shadow(0 0 4px rgba(224, 188, 192, 0.4));
+        }
+        @keyframes drawHeart {
+            0% { stroke-dashoffset: 300; }
+            100% { stroke-dashoffset: 0; }
+        }
+        .heart-container {
+            overflow: visible;
+            animation: heartPulse 1s ease-out forwards 2.8s;
+        }
+        @keyframes heartPulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        .preloader-text {
+            margin-top: 1.5rem;
+            text-align: center;
+            opacity: 0;
+            transform: translateY(10px);
+            animation: textFadeIn 1.2s ease forwards 2.5s;
+        }
+        @keyframes textFadeIn {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Romantic Carousel */
+        #gallery {
+            background-color: transparent;
+            position: relative;
+        }
+        #gallery::after { /* Film Grain */
+            content: "";
+            position: absolute;
+            inset: 0;
+            opacity: 0.03;
+            pointer-events: none;
+            z-index: 2;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 600 600' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.7' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+        .carousel-viewport {
+            width: 100%;
+            overflow: hidden;
+            position: relative;
+        }
+        .carousel-track {
+            display: flex;
+            position: relative;
+            transition: transform 1.6s cubic-bezier(0.22, 0.61, 0.36, 1);
+            will-change: transform;
+        }
+        .carousel-slide {
+            flex: 0 0 70vw; /* Mobile width */
+            box-sizing: border-box;
+            transition: all 1.6s cubic-bezier(0.22, 0.61, 0.36, 1);
+            opacity: 0.3;
+            transform: scale(0.85);
+            filter: blur(4px);
+        }
+        .carousel-slide.is-active {
+            opacity: 1;
+            transform: scale(1);
+            filter: blur(0);
+        }
+        @media (min-width: 768px) {
+            .carousel-slide { flex: 0 0 40vw; } /* Desktop width */
+        }
+
+        .slide-image-wrapper {
+            position: relative;
+            width: 100%;
+            padding-top: 66.66%; /* 3:2 Aspect Ratio */
+            border-radius: 2rem; /* Softer corners */
+            overflow: hidden;
+            cursor: pointer;
+            transition: transform 0.5s ease, box-shadow 0.5s ease;
+            box-shadow: 0 0 0 rgba(188, 54, 52, 0);
+        }
+        .slide-image-wrapper:hover {
+            transform: scale(1.015);
+            box-shadow: 0 0 40px 10px rgba(188, 54, 52, 0.2); /* Accent Glow */
+        }
+        .slide-image {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        .is-active .slide-image {
+            animation: parallax-shift 1.8s cubic-bezier(0.22, 0.61, 0.36, 1);
+        }
+        @keyframes parallax-shift {
+            from { transform: translateX(-6px); }
+            to { transform: translateX(0); }
+        }
+        .is-active .slide-image-wrapper::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transform: translateX(-100%);
+            animation: light-sweep 2s cubic-bezier(0.22, 0.61, 0.36, 1) 0.2s;
+        }
+        @keyframes light-sweep { to { transform: translateX(100%); } }
+        .carousel-nav {
+            position: absolute; inset: 0; display: flex; justify-content: space-between; align-items: center; z-index: 10;
+        }
+        .nav-area { width: 15%; height: 100%; cursor: pointer; position: relative; display: flex; align-items: center; }
+        .nav-area-left { justify-content: flex-start; padding-left: 2rem; }
+        .nav-area-right { justify-content: flex-end; padding-right: 2rem; }
+        .nav-line { width: 0; height: 2px; background-color: var(--val-red); transition: width 0.4s ease; }
+        .nav-area:hover .nav-line { width: 50px; }
+        .progress-hearts { display: flex; justify-content: center; gap: 1rem; margin-top: 2rem; position: relative; z-index: 5; }
+        .heart-indicator { color: var(--rose); opacity: 0.4; transition: all 0.5s ease; cursor: pointer; }
+        .heart-indicator.is-active { color: var(--val-red); opacity: 1; animation: heart-pulse 1s cubic-bezier(0.25, 0.1, 0.25, 1); }
+        @keyframes heart-pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.3); } }
+
+        /* Lightbox */
+        .lightbox {
+            position: fixed; inset: 0; z-index: 999; display: flex; align-items: center; justify-content: center;
+            background-color: rgba(17, 16, 17, 0);
+            transition: background-color 800ms ease, backdrop-filter 800ms ease;
+            pointer-events: none; opacity: 0; cursor: pointer;
+        }
+        .lightbox.is-active {
+            background-color: #111011;
+            pointer-events: auto; opacity: 1;
+        }
+        .lightbox-content {
+            width: 90vw; height: 90vh; max-width: 1200px;
+            background-size: cover; background-position: center;
+            border-radius: 1rem; cursor: default;
+            transform: scale(0.8); opacity: 0;
+            transition: transform 1s cubic-bezier(0.25, 0.1, 0.25, 1), opacity 0.8s ease;
+        }
+        .lightbox.is-active .lightbox-content {
+            transform: scale(1); opacity: 1;
+        }
+
+        /* Pulse for Live indicator */
+        .live-pulse {
+            width: 8px;
+            height: 8px;
+            background: #4ade80;
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7);
+            animation: live-pulse 2s infinite;
+        }
+
+        @keyframes live-pulse {
+            0% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(74, 222, 128, 0.7); }
+            70% { transform: scale(1); box-shadow: 0 0 0 10px rgba(74, 222, 128, 0); }
+            100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(74, 222, 128, 0); }
+        }
+
+        /* Roadmap Timeline */
+        .roadmap-line {
+            width: 2px;
+            background: linear-gradient(to bottom, transparent, var(--val-red), transparent);
+        }
+
+        /* FAQ Accordion */
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.4s ease-out;
+        }
+        .faq-item.active .faq-answer {
+            max-height: 500px; /* Increased to accommodate typing text */
+        }
+        .faq-item.active i {
+            transform: rotate(180deg);
+        }
+
+        .meme-canvas-container {
+            max-width: 500px;
+            width: 100%;
+            aspect-ratio: 1/1;
+            background: #eee;
+            position: relative;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .custom-scrollbar::-webkit-scrollbar { width: 4px; }
+        .custom-scrollbar::-webkit-scrollbar-thumb { background: var(--val-red); border-radius: 10px; }
+
+        .image-placeholder {
+            background: linear-gradient(45deg, var(--blush), var(--rose));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-style: italic;
+            font-family: serif;
+        }
+
+        /* Mobile Menu Animations */
+        .mobile-nav-link { opacity: 0; transform: translateY(20px); transition: all 0.6s cubic-bezier(0.16, 1, 0.3, 1); }
+        #mobile-menu:not(.translate-x-full) .mobile-nav-link { opacity: 1; transform: translateY(0); }
+        #mobile-menu:not(.translate-x-full) .mobile-nav-link:nth-child(1) { transition-delay: 0.1s; }
+        #mobile-menu:not(.translate-x-full) .mobile-nav-link:nth-child(2) { transition-delay: 0.15s; }
+        #mobile-menu:not(.translate-x-full) .mobile-nav-link:nth-child(3) { transition-delay: 0.2s; }
+        #mobile-menu:not(.translate-x-full) .mobile-nav-link:nth-child(4) { transition-delay: 0.25s; }
+        #mobile-menu:not(.translate-x-full) .mobile-nav-link:nth-child(5) { transition-delay: 0.3s; }
+    </style>
+</head>
+<body class="custom-scrollbar">
+
+    <!-- Preloader -->
+    <div id="preloader">
+        <div class="preloader-grain"></div>
+        <div class="preloader-vignette"></div>
+        <div class="preloader-content">
+            <svg width="160" height="160" viewBox="0 0 100 100" class="heart-container">
+                <path class="heart-path" d="M 50,35 C 20,10 5,35 5,55 C 5,80 45,100 50,105 C 55,100 95,80 95,55 C 95,35 80,10 50,30" />
+            </svg>
+            <div class="preloader-text">
+                <h2 class="serif text-val-red text-3xl font-bold tracking-tighter">$VALONTINE</h2>
+                <p class="text-warm-gray text-[10px] uppercase tracking-[0.4em] mt-2 font-light">Pure on-chain love.</p>
+            </div>
+        </div>
+    </div>
+
+    <canvas id="canvas-bg"></canvas>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 w-full z-50 glass-nav">
+        <!-- Top Status Bar -->
+        <div class="bg-val-red/5 border-b border-rose/10 py-1.5 px-6 hidden sm:block">
+            <div class="max-w-7xl mx-auto flex justify-between items-center">
+                <div class="flex items-center gap-2">
+                    <span class="live-pulse"></span>
+                    <span class="text-[9px] uppercase tracking-[0.2em] font-bold text-val-red">Solana Network: Synchronized</span>
+                </div>
+                <div class="text-[9px] uppercase tracking-[0.2em] font-bold text-warm-gray">
+                    Market Status: <span class="text-val-red italic">Highly Bullish</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Main Nav Content -->
+        <div class="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
+            <!-- Logo Section -->
+            <div class="flex items-center gap-3 group cursor-pointer">
+                <div class="relative">
+                    <!-- LOGO: Replace src with your logo file -->
+                    <img src="valontine.jpeg" alt="$VALONTINE Logo" class="w-12 h-12 rounded-full object-cover shadow-md border-2 border-white/20 group-hover:scale-110 transition-transform duration-500">
+                </div>
+                <div class="flex flex-col">
+                    <span class="text-xl font-bold serif text-val-red tracking-tighter leading-none">$VALONTINE</span>
+                    <span class="text-[8px] uppercase tracking-[0.3em] text-rose font-bold">Luxury Meme Protocol</span>
+                </div>
+            </div>
+
+            <!-- Links -->
+            <div class="hidden lg:flex space-x-10 text-[10px] font-bold tracking-[0.25em] uppercase">
+                <a href="#lore" class="relative group hover:text-val-red transition-colors py-2">
+                    Genesis
+                    <span class="absolute bottom-0 left-0 w-0 h-[1px] bg-val-red transition-all duration-300 group-hover:w-full"></span>
+                </a>
+                <a href="#stats" class="relative group hover:text-val-red transition-colors py-2">
+                    Pulse
+                    <span class="absolute bottom-0 left-0 w-0 h-[1px] bg-val-red transition-all duration-300 group-hover:w-full"></span>
+                </a>
+                <a href="#tokenomics" class="relative group hover:text-val-red transition-colors py-2">
+                    Vows
+                    <span class="absolute bottom-0 left-0 w-0 h-[1px] bg-val-red transition-all duration-300 group-hover:w-full"></span>
+                </a>
+                <a href="#roadmap" class="relative group hover:text-val-red transition-colors py-2">
+                    Forever
+                    <span class="absolute bottom-0 left-0 w-0 h-[1px] bg-val-red transition-all duration-300 group-hover:w-full"></span>
+                </a>
+                <a href="#meme" class="relative group hover:text-val-red transition-colors py-2">
+                    Atelier
+                    <span class="absolute bottom-0 left-0 w-0 h-[1px] bg-val-red transition-all duration-300 group-hover:w-full"></span>
+                </a>
+            </div>
+
+            <!-- Right Side Actions -->
+            <div class="flex items-center gap-4">
+                <a href="https://dexscreener.com/solana/5fRPUQKVZEYUe66QT9UCmeGPcA2ijsRNAvCwbuZSpump" target="_blank" class="bg-val-red text-white px-5 py-2 md:px-7 md:py-2.5 rounded-full text-[10px] md:text-xs font-bold tracking-widest btn-luxury shadow-lg shadow-val-red/20 whitespace-nowrap">
+                    BUY $VAL
+                </a>
+                <!-- Hamburger Button -->
+                <button id="mobile-menu-btn" class="lg:hidden text-soft-black hover:text-val-red transition-colors p-1">
+                    <i data-lucide="menu" class="w-8 h-8"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Menu Overlay -->
+        <div id="mobile-menu" class="fixed inset-0 bg-cream/95 backdrop-blur-2xl z-[60] flex flex-col justify-center items-center gap-8 transition-transform duration-700 cubic-bezier(0.22, 1, 0.36, 1) translate-x-full lg:hidden">
+            <!-- Decorative Background -->
+            <div class="absolute inset-0 overflow-hidden pointer-events-none">
+                <div class="absolute -top-[20%] -right-[20%] w-[80%] h-[80%] bg-val-red/5 rounded-full blur-[100px]"></div>
+                <div class="absolute bottom-0 left-0 w-full h-full opacity-[0.03]" style="background-image: url('data:image/svg+xml,%3Csvg viewBox=\'0 0 200 200\' xmlns=\'http://www.w3.org/2000/svg\'%3E%3Cfilter id=\'noiseFilter\'%3E%3CfeTurbulence type=\'fractalNoise\' baseFrequency=\'0.8\' numOctaves=\'3\' stitchTiles=\'stitch\'/%3E%3C/filter%3E%3Crect width=\'100%25\' height=\'100%25\' filter=\'url(%23noiseFilter)\'/%3E%3C/svg%3E');"></div>
+            </div>
+
+            <button id="close-menu-btn" class="absolute top-8 right-8 text-soft-black hover:text-val-red transition-colors">
+                <i data-lucide="x" class="w-10 h-10"></i>
+            </button>
+            
+            <div class="flex flex-col items-center gap-8 relative z-10">
+                <a href="#lore" class="mobile-nav-link text-5xl font-serif italic text-soft-black hover:text-val-red transition-colors" onclick="toggleMobileMenu()">Genesis</a>
+                <a href="#stats" class="mobile-nav-link text-5xl font-serif italic text-soft-black hover:text-val-red transition-colors" onclick="toggleMobileMenu()">Pulse</a>
+                <a href="#tokenomics" class="mobile-nav-link text-5xl font-serif italic text-soft-black hover:text-val-red transition-colors" onclick="toggleMobileMenu()">Vows</a>
+                <a href="#roadmap" class="mobile-nav-link text-5xl font-serif italic text-soft-black hover:text-val-red transition-colors" onclick="toggleMobileMenu()">Forever</a>
+                <a href="#love-calculator" class="mobile-nav-link text-5xl font-serif italic text-soft-black hover:text-val-red transition-colors" onclick="toggleMobileMenu()">Calculator</a>
+            </div>
+
+            <div class="absolute bottom-12 text-center mobile-nav-link" style="transition-delay: 0.4s">
+                <p class="text-[10px] uppercase tracking-[0.3em] text-warm-gray mb-4">Socials</p>
+                <div class="flex gap-6 justify-center">
+                    <a href="#" class="text-soft-black hover:text-val-red transition-colors"><i data-lucide="twitter" class="w-6 h-6"></i></a>
+                    <a href="#" class="text-soft-black hover:text-val-red transition-colors"><i data-lucide="send" class="w-6 h-6"></i></a>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="min-h-screen flex flex-col justify-center items-center text-center px-4 relative pt-24 md:pt-32">
+        <div class="reveal">
+            <span class="text-rose uppercase tracking-[0.4em] text-[10px] font-bold mb-6 block">Decentralized Romance is Here</span>
+            <h1 class="text-5xl sm:text-7xl md:text-[9rem] font-bold text-val-red mb-6 leading-[0.9] md:leading-[0.85]">
+                Pure On-Chain <br><i class="serif italic">Love.</i>
+            </h1>
+            
+            <!-- Hero Image Frame -->
+            <div class="max-w-5xl mx-auto my-8 md:my-14 rounded-[1.5rem] md:rounded-[2.5rem] overflow-hidden shadow-[0_30px_60px_-15px_rgba(0,0,0,0.3)] relative group border-4 md:border-8 border-white">
+                <!-- Cinematic Hero Image -->
+                <img src="valedi.jpeg" alt="Cinematic Luxury" class="w-full aspect-[21/9] object-cover">
+                <div class="absolute inset-0 bg-gradient-to-t from-soft-black/80 via-transparent to-transparent flex flex-col justify-end p-6 md:p-10 text-left">
+                    <div class="flex items-center gap-3 mb-2">
+                        <span class="w-10 h-[1px] bg-val-red"></span>
+                        <p class="text-white text-[10px] tracking-[0.3em] uppercase font-bold">Paris Fashion Week, 2025</p>
+                    </div>
+                    <h4 class="text-white serif italic text-lg md:text-2xl">$VALONTINE Editorial Edition</h4>
+                </div>
+            </div>
+
+            <div class="flex flex-col md:flex-row items-center justify-center gap-4 md:gap-8">
+                <button onclick="scrollToId('footer')" class="bg-val-red text-white px-10 py-4 md:px-14 md:py-5 rounded-full text-base md:text-lg font-bold btn-luxury flex items-center gap-3 shadow-xl shadow-val-red/30 w-full md:w-auto justify-center">
+                    Join The Hearts <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                </button>
+                <div class="glass px-6 py-4 md:px-8 md:py-5 rounded-full flex items-center justify-between md:justify-start gap-5 border border-rose/30 w-full md:w-auto">
+                    <div class="flex flex-col text-left">
+                        <span class="text-[8px] uppercase tracking-widest font-bold text-rose">Token Contract</span>
+                        <span class="text-xs font-mono text-warm-gray select-all leading-none mt-1 truncate max-w-[150px] md:max-w-none">5fRPUQKVZEY...ZSpump</span>
+                    </div>
+                    <button onclick="copyCA()" class="bg-val-red/10 p-2.5 rounded-full text-val-red hover:bg-val-red hover:text-white transition-all"><i data-lucide="copy" class="w-4 h-4"></i></button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About / Lore Section -->
+    <section id="lore" class="py-20 md:py-32 px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
+                <div class="reveal">
+                    <h2 class="text-5xl md:text-7xl font-bold mb-8 leading-tight">The <i class="serif italic">Genesis</i> of Desire.</h2>
+                    <p class="text-lg text-warm-gray font-light mb-8 leading-relaxed">
+                        In a world of fleeting rugs and cold algorithms, $VALONTINE was born from a single, high-fidelity pulse. We didn't just launch a token; we launched a love letter to every diamond hand that refused to let go.
+                    </p>
+                    
+                    <!-- Mini Carousel Highlights -->
+                    <div class="space-y-4">
+                        <div class="glass p-6 rounded-2xl border-l-4 border-val-red">
+                            <h4 class="font-bold mb-1 italic serif text-val-red">Phase: The Infatuation</h4>
+                            <p class="text-sm text-warm-gray">When the first 1,000 holders realized this wasn't just another meme—it was a lifestyle.</p>
+                        </div>
+                        <div class="glass p-6 rounded-2xl opacity-60">
+                            <h4 class="font-bold mb-1 italic serif">Phase: The Commitment</h4>
+                            <p class="text-sm text-warm-gray">Building the largest decentralized heart-shaped ecosystem on Solana.</p>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="reveal relative">
+                    <!-- Lore Image -->
+                    <img src="valontine.jpeg" alt="The VAL Goddess" class="aspect-[4/5] rounded-[3rem] object-cover shadow-xl w-full">
+                    <div class="absolute -bottom-10 -left-10 w-48 h-48 bg-val-red rounded-full flex items-center justify-center text-white p-8 text-center rotate-12 shadow-xl">
+                        <span class="serif italic text-xl">Love is the ultimate utility.</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Live Chart & Stats -->
+    <section id="stats" class="py-24 bg-soft-black text-cream overflow-hidden">
+        <div class="max-w-7xl mx-auto px-6">
+            <div class="flex flex-col lg:flex-row gap-12 items-center">
+                <div class="w-full lg:w-2/3 reveal">
+                    <div class="rounded-3xl overflow-hidden border border-white/10 h-[600px] w-full">
+                        <iframe 
+                            src="https://dexscreener.com/solana/5fRPUQKVZEYUe66QT9UCmeGPcA2ijsRNAvCwbuZSpump?embed=1&theme=dark&trades=0&info=0" 
+                            class="w-full h-full border-none">
+                        </iframe>
+                    </div>
+                </div>
+                
+                <div class="w-full lg:w-1/3 flex flex-col gap-6 reveal">
+                    <div class="glass p-8 rounded-3xl border-l-4 border-val-red relative overflow-hidden group">
+                        <div class="absolute top-0 right-0 p-6 opacity-10 group-hover:opacity-20 transition-opacity">
+                            <i data-lucide="activity" class="w-24 h-24 text-val-red"></i>
+                        </div>
+                        <p class="text-[10px] uppercase tracking-widest text-warm-gray mb-2 flex items-center gap-2">
+                            <span class="live-pulse w-1.5 h-1.5 bg-green-500 rounded-full"></span> Live Price
+                        </p>
+                        <h4 id="stat-price" class="text-5xl font-bold serif tracking-tight mb-1">---</h4>
+                        <div id="stat-change-container" class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-white/5 text-xs font-bold">
+                            <span id="stat-change">0.00%</span>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 gap-4">
+                        <div class="glass p-5 rounded-2xl flex justify-between items-center border border-white/5 hover:border-val-red/30 transition-all">
+                            <div>
+                                <p class="text-[9px] uppercase tracking-widest text-warm-gray mb-1">Market Cap</p>
+                                <h4 id="stat-mcap" class="text-2xl font-bold serif">---</h4>
+                            </div>
+                            <i data-lucide="globe" class="text-val-red w-5 h-5 opacity-60"></i>
+                        </div>
+                        <div class="glass p-5 rounded-2xl flex justify-between items-center border border-white/5 hover:border-val-red/30 transition-all">
+                            <div>
+                                <p class="text-[9px] uppercase tracking-widest text-warm-gray mb-1">Liquidity</p>
+                                <h4 id="stat-liquidity" class="text-2xl font-bold serif">---</h4>
+                            </div>
+                            <i data-lucide="droplet" class="text-val-red w-5 h-5 opacity-60"></i>
+                        </div>
+                        <div class="glass p-5 rounded-2xl flex justify-between items-center border border-white/5 hover:border-val-red/30 transition-all">
+                            <div>
+                                <p class="text-[9px] uppercase tracking-widest text-warm-gray mb-1">24h Volume</p>
+                                <h4 id="stat-volume" class="text-2xl font-bold serif">---</h4>
+                            </div>
+                            <i data-lucide="bar-chart-3" class="text-val-red w-5 h-5 opacity-60"></i>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Token Mechanics -->
+    <section id="tokenomics" class="py-20 md:py-32 px-6">
+        <div class="max-w-7xl mx-auto">
+            <div class="text-center mb-20 reveal">
+                <span class="text-rose uppercase tracking-[0.4em] text-[10px] font-bold mb-4 block">The Covenant</span>
+                <h2 class="text-5xl md:text-7xl font-bold mb-6 serif text-soft-black">Immutable <i class="text-val-red italic">Vows</i></h2>
+                <p class="text-warm-gray max-w-2xl mx-auto font-light text-lg">We didn't just write a contract. We wrote a pre-nup that favors everyone.</p>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <!-- Card 1 -->
+                <div class="reveal group relative p-10 glass rounded-[2.5rem] border border-white/40 hover:border-val-red/30 transition-all duration-500 hover:-translate-y-2 overflow-hidden">
+                    <div class="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity">
+                        <i data-lucide="shield-check" class="w-32 h-32 text-val-red"></i>
+                    </div>
+                    <div class="w-16 h-16 bg-val-red/5 rounded-2xl flex items-center justify-center mb-8 group-hover:bg-val-red group-hover:text-white transition-colors duration-500">
+                        <i data-lucide="shield-check" class="w-8 h-8 text-val-red group-hover:text-white transition-colors"></i>
+                    </div>
+                    <h3 class="text-3xl font-bold mb-3 serif">Renounced</h3>
+                    <div class="w-12 h-[2px] bg-val-red/30 mb-6 group-hover:w-full transition-all duration-700"></div>
+                    <p class="text-warm-gray leading-relaxed">Ownership has been revoked. The contract is now a public good, belonging to the lovers who hold it.</p>
+                </div>
+
+                <!-- Card 2 -->
+                <div class="reveal group relative p-10 glass rounded-[2.5rem] border border-white/40 hover:border-val-red/30 transition-all duration-500 hover:-translate-y-2 overflow-hidden" style="transition-delay: 0.1s">
+                    <div class="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity">
+                        <i data-lucide="flame" class="w-32 h-32 text-val-red"></i>
+                    </div>
+                    <div class="w-16 h-16 bg-val-red/5 rounded-2xl flex items-center justify-center mb-8 group-hover:bg-val-red group-hover:text-white transition-colors duration-500">
+                        <i data-lucide="flame" class="w-8 h-8 text-val-red group-hover:text-white transition-colors"></i>
+                    </div>
+                    <h3 class="text-3xl font-bold mb-3 serif">Incinerated</h3>
+                    <div class="w-12 h-[2px] bg-val-red/30 mb-6 group-hover:w-full transition-all duration-700"></div>
+                    <p class="text-warm-gray leading-relaxed">100% of Liquidity Pool tokens have been sent to the burn address. A sacrifice for eternal stability.</p>
+                </div>
+
+                <!-- Card 3 -->
+                <div class="reveal group relative p-10 glass rounded-[2.5rem] border border-white/40 hover:border-val-red/30 transition-all duration-500 hover:-translate-y-2 overflow-hidden" style="transition-delay: 0.2s">
+                    <div class="absolute top-0 right-0 p-8 opacity-5 group-hover:opacity-10 transition-opacity">
+                        <i data-lucide="heart-handshake" class="w-32 h-32 text-val-red"></i>
+                    </div>
+                    <div class="w-16 h-16 bg-val-red/5 rounded-2xl flex items-center justify-center mb-8 group-hover:bg-val-red group-hover:text-white transition-colors duration-500">
+                        <i data-lucide="heart-handshake" class="w-8 h-8 text-val-red group-hover:text-white transition-colors"></i>
+                    </div>
+                    <h3 class="text-3xl font-bold mb-3 serif">Tax Free</h3>
+                    <div class="w-12 h-[2px] bg-val-red/30 mb-6 group-hover:w-full transition-all duration-700"></div>
+                    <p class="text-warm-gray leading-relaxed">0% Buy, 0% Sell. True love shouldn't come with hidden fees or transaction costs.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Gallery Carousel -->
+    <section id="gallery" class="py-20 md:py-32 overflow-hidden">
+        <div class="max-w-7xl mx-auto px-6 mb-16 reveal text-center">
+            <h2 class="text-5xl font-bold serif italic">Captured <i class="not-italic">Moments</i></h2>
+            <p class="text-warm-gray mt-4">An editorial lookbook of on-chain romance.</p>
+        </div>
+        
+        <div class="carousel-viewport">
+            <div class="carousel-track">
+                <!-- Slides will be injected by JS -->
+            </div>
+    
+            <!-- Navigation -->
+            <div class="carousel-nav">
+                <div class="nav-area nav-area-left">
+                    <div class="nav-line"></div>
+                </div>
+                <div class="nav-area nav-area-right">
+                    <div class="nav-line"></div>
+                </div>
+            </div>
+        </div>
+    
+        <!-- Progress Indicators -->
+        <div class="progress-hearts"></div>
+    </section>
+
+    <!-- Roadmap Section -->
+    <section id="roadmap" class="py-20 md:py-32 px-6 relative">
+        <div class="max-w-5xl mx-auto">
+            <div class="text-center mb-24 reveal">
+                <h2 class="text-6xl font-bold serif italic mb-4">Our <i class="not-italic">Forever</i></h2>
+                <div class="w-24 h-1 bg-val-red mx-auto"></div>
+            </div>
+            
+            <div class="relative">
+                <div class="absolute left-1/2 -translate-x-1/2 h-full roadmap-line hidden md:block"></div>
+                
+                <div class="space-y-32">
+                    <!-- Step 1 -->
+                    <div class="reveal flex flex-col md:flex-row items-center gap-12 text-center md:text-left">
+                        <div class="md:w-1/2 flex justify-center md:justify-end order-1 md:order-1">
+                            <div class="w-16 h-16 rounded-full bg-val-red text-white flex items-center justify-center text-2xl font-bold shadow-lg z-10">1</div>
+                        </div>
+                        <div class="md:w-1/2 order-2">
+                            <h3 class="text-3xl font-bold serif mb-2">The Spark</h3>
+                            <p class="text-warm-gray">Fair launch, community seeding, and the first viral love letters.</p>
+                        </div>
+                    </div>
+                    <!-- Step 2 -->
+                    <div class="reveal flex flex-col md:flex-row items-center gap-12 text-center md:text-right">
+                        <div class="md:w-1/2 order-2 md:order-1">
+                            <h3 class="text-3xl font-bold serif mb-2">Steady Hearts</h3>
+                            <p class="text-warm-gray">CEX listings, major partnerships with high-end luxury influencers.</p>
+                        </div>
+                        <div class="md:w-1/2 flex justify-center md:justify-start order-1 md:order-2">
+                            <div class="w-16 h-16 rounded-full bg-val-red text-white flex items-center justify-center text-2xl font-bold shadow-lg z-10">2</div>
+                        </div>
+                    </div>
+                    <!-- Step 3 -->
+                    <div class="reveal flex flex-col md:flex-row items-center gap-12 text-center md:text-left">
+                        <div class="md:w-1/2 flex justify-center md:justify-end order-1 md:order-1">
+                            <div class="w-16 h-16 rounded-full bg-val-red text-white flex items-center justify-center text-2xl font-bold shadow-lg z-10">3</div>
+                        </div>
+                        <div class="md:w-1/2 order-2">
+                            <h3 class="text-3xl font-bold serif mb-2">Eternal Flame</h3>
+                            <p class="text-warm-gray">Valontine DAO launch and the first on-chain wedding protocol.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Social Proof / Satire Carousel -->
+    <section class="py-24 bg-val-red text-white overflow-hidden">
+        <div class="flex animate-marquee whitespace-nowrap space-x-12 items-center">
+            <span class="text-2xl font-bold serif italic">"BIGGEST PUMP SINCE 1945" - THE DAILY MOON (SATIRE)</span>
+            <span class="text-2xl font-bold serif italic opacity-50">•</span>
+            <span class="text-2xl font-bold serif italic">"ELON MUSK SEEN WEARING VALONTINE SCARF" - VOGUE CRYPTO (SATIRE)</span>
+            <span class="text-2xl font-bold serif italic opacity-50">•</span>
+            <span class="text-2xl font-bold serif italic">"LOVE IS THE ONLY ASSET CLASS THAT MATTERS" - GOLDMAN SACKS (SATIRE)</span>
+        </div>
+    </section>
+
+    <!-- Love Calculator Section -->
+    <section id="love-calculator" class="py-20 md:py-32 px-6 relative overflow-hidden">
+        <div class="max-w-4xl mx-auto text-center">
+            <div class="glass rounded-[2rem] md:rounded-[3rem] p-8 md:p-20 shadow-2xl reveal relative border border-white/20">
+                <!-- Decorative Elements -->
+                <div class="absolute top-0 left-0 w-full h-full overflow-hidden rounded-[3rem] pointer-events-none">
+                    <div class="absolute -top-20 -left-20 w-64 h-64 bg-val-red/10 rounded-full blur-3xl"></div>
+                    <div class="absolute -bottom-20 -right-20 w-64 h-64 bg-rose/10 rounded-full blur-3xl"></div>
+                </div>
+
+                <h2 class="text-4xl md:text-6xl font-bold mb-4 serif italic text-val-red">Love <span class="not-italic text-soft-black">Calculator</span></h2>
+                <p class="text-warm-gray mb-12 uppercase tracking-widest text-xs">Algorithmically Proven Compatibility</p>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 mb-12 relative z-10">
+                    <div class="group">
+                        <label class="block text-left text-xs uppercase tracking-widest text-val-red font-bold mb-3 ml-2">Partner 1</label>
+                        <input type="text" id="name1" placeholder="Name or Wallet..." class="w-full bg-cream/30 border border-rose/30 p-5 rounded-2xl focus:outline-none focus:border-val-red focus:bg-white/50 transition-all text-lg font-serif placeholder:font-sans">
+                    </div>
+                    <div class="group">
+                        <label class="block text-left text-xs uppercase tracking-widest text-val-red font-bold mb-3 ml-2">Partner 2</label>
+                        <input type="text" id="name2" placeholder="Name or Wallet..." class="w-full bg-cream/30 border border-rose/30 p-5 rounded-2xl focus:outline-none focus:border-val-red focus:bg-white/50 transition-all text-lg font-serif placeholder:font-sans">
+                    </div>
+                </div>
+
+                <button onclick="calculateLove()" class="bg-val-red text-white px-10 py-4 md:px-16 md:py-5 rounded-full text-base md:text-lg font-bold btn-luxury shadow-xl shadow-val-red/20 hover:scale-105 transition-transform relative z-10 w-full md:w-auto">
+                    Reveal Destiny 💘
+                </button>
+
+                <!-- Result Area -->
+                <div id="love-result" class="mt-12 hidden transition-all duration-500">
+                    <div class="w-full h-[1px] bg-gradient-to-r from-transparent via-rose/30 to-transparent mb-10"></div>
+                    <div class="flex flex-col items-center">
+                        <div class="text-8xl font-bold serif text-val-red mb-4 drop-shadow-sm" id="score-percent">0%</div>
+                        <h3 class="text-2xl font-bold italic serif text-soft-black mb-2" id="score-title">Calculating...</h3>
+                        <p class="text-warm-gray max-w-md mx-auto" id="score-desc">...</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- FAQ Section -->
+    <section id="faq" class="py-20 md:py-32 px-6">
+        <div class="max-w-3xl mx-auto">
+            <h2 class="text-5xl font-bold serif italic text-center mb-16">Whispered <i class="not-italic">Secrets</i></h2>
+            
+            <div class="space-y-4">
+                <div class="faq-item glass rounded-2xl p-6 cursor-pointer group">
+                    <div class="flex justify-between items-center">
+                        <h4 class="font-bold text-lg">What is $VALONTINE?</h4>
+                        <i data-lucide="chevron-down" class="transition-transform duration-300"></i>
+                    </div>
+                    <div class="faq-answer mt-4 text-warm-gray font-light leading-relaxed">
+                        $VALONTINE is the world's most elegant meme token on Solana, dedicated to the diamond-handed romantics of the blockchain.
+                    </div>
+                </div>
+                <div class="faq-item glass rounded-2xl p-6 cursor-pointer group">
+                    <div class="flex justify-between items-center">
+                        <h4 class="font-bold text-lg">Is liquidity safe?</h4>
+                        <i data-lucide="chevron-down" class="transition-transform duration-300"></i>
+                    </div>
+                    <div class="faq-answer mt-4 text-warm-gray font-light leading-relaxed">
+                        Burned and renounced. No central point of failure. Just like true love, it's forever.
+                    </div>
+                </div>
+                <div class="faq-item glass rounded-2xl p-6 cursor-pointer group">
+                    <div class="flex justify-between items-center">
+                        <h4 class="font-bold text-lg">How do I buy?</h4>
+                        <i data-lucide="chevron-down" class="transition-transform duration-300"></i>
+                    </div>
+                    <div class="faq-answer mt-4 text-warm-gray font-light leading-relaxed">
+                        Swap SOL for $VAL on Raydium or Jupiter. Check the contract address in the header.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Final CTA Strip -->
+    <section class="py-20 md:py-32 bg-val-red text-white text-center relative overflow-hidden">
+        <div class="absolute inset-0 opacity-10 flex items-center justify-center scale-150">
+            <i data-lucide="heart" class="w-[800px] h-[800px] animate-pulse"></i>
+        </div>
+        <div class="relative z-10 px-6 reveal">
+            <h2 class="text-6xl md:text-9xl font-bold serif italic mb-8">Ready to Commit?</h2>
+            <p class="text-2xl mb-12 font-light opacity-80">Don't let this moon mission be the one that got away.</p>
+            <div class="flex flex-col md:flex-row justify-center gap-6">
+                <a href="https://dexscreener.com/solana/5fRPUQKVZEYUe66QT9UCmeGPcA2ijsRNAvCwbuZSpump" target="_blank" class="bg-white text-val-red px-12 py-6 rounded-full text-xl font-bold hover:scale-105 transition-all shadow-xl">BUY $VAL NOW 🚀</a>
+                <a href="https://t.me/Valontine1" class="border-2 border-white px-12 py-6 rounded-full text-xl font-bold hover:bg-white hover:text-val-red transition-all">JOIN TELEGRAM</a>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer id="footer" class="relative bg-soft-black text-cream py-20 md:py-32 px-6 overflow-hidden border-t border-white/5">
+        <!-- Decorative Background -->
+        <div class="absolute top-0 left-0 w-full h-full overflow-hidden pointer-events-none">
+            <div class="absolute -top-[20%] -left-[10%] w-[50%] h-[50%] bg-val-red/5 rounded-full blur-[120px]"></div>
+            <div class="absolute bottom-0 right-0 w-[40%] h-[40%] bg-rose/5 rounded-full blur-[100px]"></div>
+            <!-- Large Watermark -->
+            <div class="absolute bottom-0 left-1/2 -translate-x-1/2 translate-y-1/3 text-[20vw] font-bold serif text-white/5 whitespace-nowrap select-none">
+                VALONTINE
+            </div>
+        </div>
+
+        <div class="max-w-7xl mx-auto relative z-10">
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-12 mb-24">
+                <!-- Brand Column -->
+                <div class="md:col-span-5">
+                    <div class="flex items-center gap-3 mb-8">
+                        <!-- Footer Logo -->
+                        <img src="valontine.jpeg" alt="$VALONTINE Logo" class="w-12 h-12 rounded-full object-cover shadow-md border-2 border-white/10">
+                        <h2 class="text-3xl font-bold serif tracking-tighter">$VALONTINE</h2>
+                    </div>
+                    <p class="text-warm-gray text-lg font-light leading-relaxed mb-8 max-w-md">
+                        The first luxury meme protocol on Solana. Where high fashion meets high finance. <br>
+                        <span class="text-rose italic serif">"Love is the only candle that doesn't wick."</span>
+                    </p>
+                    <div class="flex gap-4">
+                        <a href="#" class="w-12 h-12 rounded-full border border-white/10 flex items-center justify-center hover:bg-val-red hover:border-val-red transition-all duration-300 group">
+                            <i data-lucide="twitter" class="w-5 h-5 text-warm-gray group-hover:text-white transition-colors"></i>
+                        </a>
+                        <a href="#" class="w-12 h-12 rounded-full border border-white/10 flex items-center justify-center hover:bg-val-red hover:border-val-red transition-all duration-300 group">
+                            <i data-lucide="send" class="w-5 h-5 text-warm-gray group-hover:text-white transition-colors"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Spacer -->
+                <div class="md:col-span-2"></div>
+
+                <!-- Links Column 1 -->
+                <div class="md:col-span-2">
+                    <h4 class="font-bold mb-8 uppercase text-xs tracking-[0.2em] text-val-red">Maison</h4>
+                    <ul class="space-y-4">
+                        <li><a href="#lore" class="text-warm-gray hover:text-white transition-colors text-sm tracking-wide">Genesis</a></li>
+                        <li><a href="#tokenomics" class="text-warm-gray hover:text-white transition-colors text-sm tracking-wide">The Vows</a></li>
+                        <li><a href="#gallery" class="text-warm-gray hover:text-white transition-colors text-sm tracking-wide">Lookbook</a></li>
+                        <li><a href="#roadmap" class="text-warm-gray hover:text-white transition-colors text-sm tracking-wide">Forever</a></li>
+                    </ul>
+                </div>
+
+                <!-- Links Column 2 -->
+                <div class="md:col-span-3">
+                    <h4 class="font-bold mb-8 uppercase text-xs tracking-[0.2em] text-val-red">Legal & Info</h4>
+                    <ul class="space-y-4">
+                        <li><a href="https://t.me/Valontine1" class="text-warm-gray hover:text-white transition-colors text-sm tracking-wide">Telegram</a></li>
+                        <li><a href="https://dexscreener.com/solana/3b4S8eE14FcM1ACg4VHSm22SGcREGfaUQePFQkZJpZai" class="text-warm-gray hover:text-white transition-colors text-sm tracking-wide">DexScreener</a></li>
+                        <li><a href="#" class="text-warm-gray hover:text-white transition-colors text-sm tracking-wide">twitter</a></li>
+                    </ul>
+                </div>
+            </div>
+            
+            <!-- Bottom Bar -->
+            <div class="pt-8 border-t border-white/5 flex flex-col md:flex-row justify-between items-center gap-6">
+                <p class="text-[10px] text-warm-gray uppercase tracking-widest">© 2025 Valontine Protocol. All rights reserved.</p>
+                <p class="text-[10px] text-warm-gray/50 uppercase tracking-widest">Not financial advice. Love responsibly.</p>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-10 left-1/2 -translate-x-1/2 glass px-6 py-3 rounded-full text-sm font-medium opacity-0 translate-y-10 transition-all z-[100] pointer-events-none">
+        Copied to clipboard! 💘
+    </div>
+
+    <!-- Lightbox -->
+    <div class="lightbox">
+        <div class="lightbox-content"></div>
+    </div>
+
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // Mobile Menu Logic
+        const mobileMenu = document.getElementById('mobile-menu');
+        const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+        const closeMenuBtn = document.getElementById('close-menu-btn');
+
+        function toggleMobileMenu() {
+            mobileMenu.classList.toggle('translate-x-full');
+        }
+        mobileMenuBtn.addEventListener('click', toggleMobileMenu);
+        closeMenuBtn.addEventListener('click', toggleMobileMenu);
+
+        // Fetch DexScreener Stats
+        async function fetchStats() {
+            const ca = "5fRPUQKVZEYUe66QT9UCmeGPcA2ijsRNAvCwbuZSpump";
+            try {
+                const response = await fetch(`https://api.dexscreener.com/latest/dex/tokens/${ca}`);
+                const data = await response.json();
+                
+                if (data.pairs && data.pairs.length > 0) {
+                    const pair = data.pairs[0];
+                    
+                    // Formatters
+                    const fmtUSD = (n) => '$' + parseFloat(n).toLocaleString('en-US', { maximumFractionDigits: 0 });
+                    const fmtPrice = (n) => '$' + parseFloat(n).toFixed(6);
+                    
+                    document.getElementById('stat-price').innerText = fmtPrice(pair.priceUsd);
+                    document.getElementById('stat-mcap').innerText = fmtUSD(pair.fdv);
+                    document.getElementById('stat-liquidity').innerText = fmtUSD(pair.liquidity.usd);
+                    document.getElementById('stat-volume').innerText = fmtUSD(pair.volume.h24);
+                    
+                    const change = pair.priceChange.h24;
+                    const changeEl = document.getElementById('stat-change');
+                    const changeContainer = document.getElementById('stat-change-container');
+                    changeEl.innerText = (change >= 0 ? '+' : '') + change + '%';
+                    changeContainer.className = `inline-flex items-center gap-1 px-2 py-1 rounded-md text-xs font-bold ${change >= 0 ? 'bg-green-500/20 text-green-400' : 'bg-red-500/20 text-red-400'}`;
+                }
+            } catch (e) {
+                console.error("Stats fetch failed", e);
+            }
+        }
+        fetchStats();
+        setInterval(fetchStats, 30000); // Refresh every 30s
+
+        // Preloader Logic
+        window.addEventListener('load', () => {
+            const loader = document.getElementById('preloader');
+            setTimeout(() => {
+                loader.classList.add('is-loaded');
+                setTimeout(() => loader.style.display = 'none', 1500);
+            }, 3800);
+        });
+
+        // Background Heart Particles
+        const canvas = document.getElementById('canvas-bg');
+        const ctx = canvas.getContext('2d');
+        let hearts = [];
+
+        function resize() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+
+        class Heart {
+            constructor() { this.reset(); }
+            reset() {
+                this.x = Math.random() * canvas.width;
+                this.y = canvas.height + 20;
+                this.size = Math.random() * 15 + 5;
+                this.speed = Math.random() * 1 + 0.5;
+                this.opacity = Math.random() * 0.3 + 0.1;
+                this.angle = Math.random() * Math.PI * 2;
+                this.swaySpeed = Math.random() * 0.02;
+            }
+            update() {
+                this.y -= this.speed;
+                this.angle += this.swaySpeed;
+                this.x += Math.sin(this.angle) * 0.5;
+                if (this.y < -20) this.reset();
+            }
+            draw() {
+                ctx.save();
+                ctx.translate(this.x, this.y);
+                ctx.globalAlpha = this.opacity;
+                ctx.fillStyle = '#BC3634';
+                ctx.beginPath();
+                const d = this.size;
+                ctx.moveTo(0, 0);
+                ctx.bezierCurveTo(-d/2, -d/2, -d, d/3, 0, d);
+                ctx.bezierCurveTo(d, d/3, d/2, -d/2, 0, 0);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        function initParticles() {
+            resize();
+            hearts = Array.from({ length: 40 }, () => new Heart());
+            animate();
+        }
+
+        function animate() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            hearts.forEach(h => { h.update(); h.draw(); });
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('resize', resize);
+        initParticles();
+
+        // FAQ Toggle
+        let typeInterval;
+        document.querySelectorAll('.faq-item').forEach(item => {
+            item.addEventListener('click', function() {
+                const wasActive = this.classList.contains('active');
+                const answer = this.querySelector('.faq-answer');
+
+                // Reset all other items
+                document.querySelectorAll('.faq-item').forEach(otherItem => {
+                    otherItem.classList.remove('active');
+                    const otherAnswer = otherItem.querySelector('.faq-answer');
+                    // Restore full text immediately for smooth closing transition
+                    if (otherAnswer.dataset.fullText) {
+                        otherAnswer.innerText = otherAnswer.dataset.fullText;
+                    }
+                });
+
+                // Clear any running typing interval
+                if (typeInterval) clearInterval(typeInterval);
+
+                if (!wasActive) {
+                    this.classList.add('active');
+                    
+                    // Store original text if not already stored
+                    if (!answer.dataset.fullText) {
+                        answer.dataset.fullText = answer.innerText.trim();
+                    }
+                    
+                    const textToType = answer.dataset.fullText;
+                    answer.innerText = '';
+                    let charIndex = 0;
+
+                    typeInterval = setInterval(() => {
+                        if (charIndex < textToType.length) {
+                            answer.innerText += textToType.charAt(charIndex);
+                            charIndex++;
+                        } else {
+                            clearInterval(typeInterval);
+                        }
+                    }, 15); // Typing speed (ms)
+                }
+            });
+        });
+
+        // Scroll Reveals
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach(entry => {
+                if (entry.isIntersecting) entry.target.classList.add('active');
+            });
+        }, { threshold: 0.1 });
+
+        document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+        function scrollToId(id) { document.getElementById(id).scrollIntoView({ behavior: 'smooth' }); }
+
+        function copyCA() {
+            const ca = "5fRPUQKVZEYUe66QT9UCmeGPcA2ijsRNAvCwbuZSpump";
+            const temp = document.createElement('input');
+            temp.value = ca;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            const toast = document.getElementById('toast');
+            toast.style.opacity = '1';
+            toast.style.transform = 'translateY(0) translateX(-50%)';
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(10px) translateX(-50%)';
+            }, 2000);
+        }
+
+        // Love Calculator Logic
+        function calculateLove() {
+            const name1 = document.getElementById('name1').value.trim();
+            const name2 = document.getElementById('name2').value.trim();
+            const resultArea = document.getElementById('love-result');
+            const scoreEl = document.getElementById('score-percent');
+            const titleEl = document.getElementById('score-title');
+            const descEl = document.getElementById('score-desc');
+
+            if (!name1 || !name2) {
+                alert("It takes two to tango! Enter both names.");
+                return;
+            }
+
+            // Simple deterministic hash
+            const combined = (name1 + name2).toLowerCase().split('').sort().join('');
+            let hash = 0;
+            for (let i = 0; i < combined.length; i++) {
+                hash = combined.charCodeAt(i) + ((hash << 5) - hash);
+            }
+            const score = Math.abs(hash % 101);
+
+            // Animation
+            resultArea.classList.remove('hidden');
+            let current = 0;
+            const timer = setInterval(() => {
+                current += Math.ceil((score - current) / 10) || 1;
+                if (current >= score) {
+                    current = score;
+                    clearInterval(timer);
+                    setFinalMessage(score, titleEl, descEl);
+                }
+                scoreEl.innerText = current + "%";
+            }, 30);
+        }
+
+        function setFinalMessage(score, title, desc) {
+            if (score > 90) {
+                title.innerText = "Twin Flames 🔥";
+                desc.innerText = "On-chain verification complete. You are destined for the moon together.";
+            } else if (score > 70) {
+                title.innerText = "Bullish Divergence 📈";
+                desc.innerText = "Strong fundamentals. HODL this relationship.";
+            } else if (score > 40) {
+                title.innerText = "Sideways Chop 🦀";
+                desc.innerText = "Could go up, could go down. DYOR (Do Your Own Romance).";
+            } else {
+                title.innerText = "Rug Pull Alert 🚨";
+                desc.innerText = "Liquidity is draining fast. Consider bridging to a new partner.";
+            }
+        }
+
+        // Romantic Carousel Logic
+        const romanticCarousel = () => {
+            const track = document.querySelector('.carousel-track');
+            const progressContainer = document.querySelector('.progress-hearts');
+            const navLeft = document.querySelector('.nav-area-left');
+            const navRight = document.querySelector('.nav-area-right');
+            const lightbox = document.querySelector('.lightbox');
+            const lightboxContent = document.querySelector('.lightbox-content');
+            let autoplayTimer;
+            let isPaused = false;
+
+            // ---------------------------------------------------------
+            // 📸 CAROUSEL IMAGES SETTINGS
+            // To replace pictures:
+            // 1. Upload your image to an 'assets' folder or use a URL.
+            // 2. Change the 'image' property below to your file path (e.g., 'assets/my-photo.jpg').
+            // ---------------------------------------------------------
+            const slidesData = [
+                { 
+                    id: 'V1', 
+                    title: 'High Fashion', 
+                    image: './val1.png' 
+                },
+                { 
+                    id: 'V2', 
+                    title: 'Neon Nights', 
+                    image: './val2.png' 
+                },
+                { 
+                    id: 'V3', 
+                    title: 'Romantic Rain', 
+                    image: './val3.png' 
+                },
+                { 
+                    id: 'V4', 
+                    title: 'Cyber Rose', 
+                    image: './val4.png' 
+                },
+                { 
+                    id: 'V5', 
+                    title: 'The Moon Gate', 
+                    image: './val5.png' 
+                },
+            ];
+
+            let currentIndex = 0;
+
+            const init = () => {
+                track.innerHTML = '';
+                progressContainer.innerHTML = '';
+
+                slidesData.forEach((slideData, index) => {
+                    const slide = document.createElement('div');
+                    slide.className = 'carousel-slide';
+                    slide.dataset.index = index;
+                    slide.innerHTML = `
+                        <div class="slide-image-wrapper">
+                            <img src="${slideData.image}" class="slide-image" alt="${slideData.title}" loading="lazy">
+                        </div>
+                    `;
+                    track.appendChild(slide);
+
+                    const heart = document.createElement('div');
+                    heart.className = 'heart-indicator';
+                    heart.dataset.index = index;
+                    heart.innerHTML = '<i data-lucide="heart" class="w-6 h-6 fill-current"></i>';
+                    progressContainer.appendChild(heart);
+                });
+                
+                lucide.createIcons();
+                addEventListeners();
+                update();
+            };
+
+            const update = () => {
+                // Calculate center position based on viewport width
+                // Mobile: 70vw width -> offset (100-70)/2 = 15vw
+                // Desktop: 40vw width -> offset (100-40)/2 = 30vw
+                const isDesktop = window.innerWidth >= 768;
+                const slideWidth = isDesktop ? 40 : 70;
+                const offset = (100 - slideWidth) / 2;
+                const translate = -(currentIndex * slideWidth) + offset;
+                
+                track.style.transform = `translateX(${translate}vw)`;
+
+                document.querySelectorAll('.carousel-slide').forEach((slide) => {
+                    slide.classList.toggle('is-active', parseInt(slide.dataset.index) === currentIndex);
+                });
+                
+                document.querySelectorAll('.heart-indicator').forEach((heart) => {
+                    heart.classList.toggle('is-active', parseInt(heart.dataset.index) === currentIndex);
+                });
+            };
+
+            const nextSlide = () => {
+                currentIndex = (currentIndex < slidesData.length - 1) ? currentIndex + 1 : 0;
+                update();
+            };
+
+            const prevSlide = () => {
+                currentIndex = (currentIndex > 0) ? currentIndex - 1 : slidesData.length - 1;
+                update();
+            };
+
+            const addEventListeners = () => {
+                navLeft.addEventListener('click', () => { prevSlide(); resetAutoplay(); });
+                navRight.addEventListener('click', () => { nextSlide(); resetAutoplay(); });
+                
+                progressContainer.addEventListener('click', (e) => {
+                    const heart = e.target.closest('.heart-indicator');
+                    if (heart) { 
+                        currentIndex = parseInt(heart.dataset.index); 
+                        update(); 
+                        resetAutoplay();
+                    }
+                });
+                track.addEventListener('click', (e) => {
+                    const activeSlide = e.target.closest('.carousel-slide.is-active .slide-image-wrapper');
+                    if (activeSlide) {
+                        lightboxContent.style.backgroundImage = `url(${slidesData[currentIndex].image})`;
+                        lightboxContent.innerHTML = `<div class="w-full h-full flex items-center justify-center text-white/40 font-serif text-6xl italic">${slidesData[currentIndex].title}</div>`;
+                        lightbox.classList.add('is-active');
+                    }
+                });
+                lightbox.addEventListener('click', () => lightbox.classList.remove('is-active'));
+
+                // Swipe Support
+                let touchStartX = 0;
+                let touchEndX = 0;
+                
+                track.addEventListener('touchstart', e => {
+                    touchStartX = e.changedTouches[0].screenX;
+                    pauseAutoplay();
+                }, {passive: true});
+                
+                track.addEventListener('touchend', e => {
+                    touchEndX = e.changedTouches[0].screenX;
+                    handleSwipe();
+                    resumeAutoplay();
+                }, {passive: true});
+
+                const handleSwipe = () => {
+                    if (touchEndX < touchStartX - 50) nextSlide();
+                    if (touchEndX > touchStartX + 50) prevSlide();
+                };
+
+                // Hover Pause
+                track.addEventListener('mouseenter', pauseAutoplay);
+                track.addEventListener('mouseleave', resumeAutoplay);
+                
+                // Resize handling for responsive centering
+                window.addEventListener('resize', update);
+            };
+
+            const startAutoplay = () => {
+                autoplayTimer = setInterval(nextSlide, 8000); // 8 seconds
+            };
+            const pauseAutoplay = () => { clearInterval(autoplayTimer); };
+            const resumeAutoplay = () => { clearInterval(autoplayTimer); startAutoplay(); };
+            const resetAutoplay = () => { clearInterval(autoplayTimer); startAutoplay(); };
+
+            init();
+            startAutoplay();
+        };
+        romanticCarousel();
+
+    </script>
+</body>
+</html>
